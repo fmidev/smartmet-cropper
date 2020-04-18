@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: CGI utility for cropping images
 Name: %{RPMNAME}
-Version: 19.11.20
+Version: 20.4.18
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -12,11 +12,11 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
-BuildRequires: smartmet-library-newbase-devel >= 19.11.20
-BuildRequires: smartmet-library-imagine-devel >= 19.10.31
-BuildRequires: boost-devel
-Requires: smartmet-library-newbase >= 19.11.20
-Requires: smartmet-library-imagine >= 19.10.31
+BuildRequires: smartmet-library-newbase-devel >= 20.4.18
+BuildRequires: smartmet-library-imagine-devel >= 20.4.18
+BuildRequires: boost169-devel
+Requires: smartmet-library-newbase >= 20.4.18
+Requires: smartmet-library-imagine >= 20.4.18
 Provides: cropper
 Provides: cropper_auth
 Obsoletes: libsmartmet-webauthenticator
@@ -44,6 +44,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/cropper_auth
 
 %changelog
+* Sat Apr 18 2020 Mika Heiskanen <mika.heiskanen@fmi.fi> - 20.4.18-1.fmi
+- Upgraded to Boost 1.69
+
 * Wed Nov 20 2019 Mika Heiskanen <mika.heiskanen@fmi.fi> - 19.11.20-1.fmi
 - Repackaged due to newbase API changes
 
