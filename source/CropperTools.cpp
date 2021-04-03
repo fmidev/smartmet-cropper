@@ -101,10 +101,13 @@ float centralmeridian(const NFmiArea &theArea)
   double x2 = theArea.TopRightLatLon().X();
 
   // make sure the corners are in incremental order
-  if (x2 < x1) x2 += 360;
+  if (x2 < x1)
+    x2 += 360;
 
-  if (x1 < -180 && x2 >= -180) return -180;
-  if (x1 <= 180 && x2 > 180) return 180;
+  if (x1 < -180 && x2 >= -180)
+    return -180;
+  if (x1 <= 180 && x2 > 180)
+    return 180;
   return 0;
 }
 
@@ -117,9 +120,11 @@ float centralmeridian(const NFmiArea &theArea)
 NFmiPoint checkmeridian(const NFmiPoint &theLatLon, const NFmiArea &theArea)
 {
   const float meridian = centralmeridian(theArea);
-  if (meridian == 0) return theLatLon;
+  if (meridian == 0)
+    return theLatLon;
 
-  if (std::abs(theLatLon.X() - meridian) < 180) return theLatLon;
+  if (std::abs(theLatLon.X() - meridian) < 180)
+    return theLatLon;
 
   const float shift = (meridian < 0 ? -360 : 360);
   return NFmiPoint(theLatLon.X() + shift, theLatLon.Y());
@@ -170,7 +175,8 @@ const string format_time(const ::time_t theTime)
 void http_output_image(const string &theFile)
 {
   ifstream in(theFile.c_str(), ios::in | ios::binary);
-  if (!in) throw CropperException(404, "File missing");
+  if (!in)
+    throw CropperException(404, "File missing");
 
   // We expire everything in 24 hours
   const long maxage = 24 * 3600;
@@ -227,7 +233,8 @@ const string cachename(const string &theQueryString)
 
 bool not_modified(const string &theFile)
 {
-  if (getenv("QUERY_STRING") == 0 || getenv("HTTP_IF_MODIFIED_SINCE") == 0) return false;
+  if (getenv("QUERY_STRING") == 0 || getenv("HTTP_IF_MODIFIED_SINCE") == 0)
+    return false;
 
   // If cached file exists and is newer than the original
   // file, respond "Not Modified"
@@ -262,10 +269,12 @@ bool not_modified(const string &theFile)
 
 bool http_output_cache(const char *theQueryString)
 {
-  if (theQueryString == 0) return false;
+  if (theQueryString == 0)
+    return false;
 
   const string filename = cachename(theQueryString);
-  if (!NFmiFileSystem::FileExists(filename)) return false;
+  if (!NFmiFileSystem::FileExists(filename))
+    return false;
 
   http_output_image(filename);
   return true;
@@ -289,7 +298,8 @@ NFmiAreaFactory::return_type create_map(const string &theMap)
     throw CropperException(400, "Map " + theMap + " is not available");
 
   ifstream in(areafile.c_str(), ios::in);
-  if (!in) throw CropperException(400, "Map " + theMap + " is not available");
+  if (!in)
+    throw CropperException(400, "Map " + theMap + " is not available");
 
   // Seek the first "projection" token, the description follows
   // However we must be sure to skip comment rows
@@ -330,7 +340,8 @@ const NFmiPoint find_location(const string &theName)
     throw CropperException(500, "Failed to read coordinate database");
 
   const NFmiPoint lonlat = finder.Find(theName);
-  if (finder.LastSearchFailed()) throw CropperException(400, "Location '" + theName + "' unknown");
+  if (finder.LastSearchFailed())
+    throw CropperException(400, "Location '" + theName + "' unknown");
 
   return lonlat;
 }
@@ -368,7 +379,8 @@ void http_output_image(const Imagine::NFmiImage &theImage,
   theImage.Write(tmpfile, theType);
 
   ifstream in(tmpfile.c_str(), ios::in | ios::binary);
-  if (!in) throw CropperException(500, "Unable to create temporary file");
+  if (!in)
+    throw CropperException(500, "Unable to create temporary file");
 
   cout << "Status: 200 OK\n"
        << "Content-Type: image/" << theType << endl
@@ -404,7 +416,8 @@ void http_output_image(const Imagine::NFmiImage &theImage,
 
 void parse_geometry(const string &theGeometry, int &x1, int &y1, int &width, int &height)
 {
-  if (theGeometry.empty()) throw CropperException(400, "The geometry specification is empty!");
+  if (theGeometry.empty())
+    throw CropperException(400, "The geometry specification is empty!");
 
   istringstream geom(theGeometry);
   char ch1, ch2, ch3;
@@ -431,7 +444,8 @@ void parse_geometry(const string &theGeometry, int &x1, int &y1, int &width, int
 
 void parse_center_geometry(const string &theGeometry, int &xc, int &yc, int &width, int &height)
 {
-  if (theGeometry.empty()) throw CropperException(400, "The geometry specification is empty!");
+  if (theGeometry.empty())
+    throw CropperException(400, "The geometry specification is empty!");
 
   istringstream geom(theGeometry);
   char ch1, ch2, ch3;
@@ -460,7 +474,8 @@ void parse_center_geometry(const string &theGeometry, int &xc, int &yc, int &wid
 NFmiAreaFactory::return_type parse_latlon_geometry(
     const string &theGeometry, int &xc, int &yc, int &width, int &height)
 {
-  if (theGeometry.empty()) throw CropperException(400, "the geometry specification is empty!");
+  if (theGeometry.empty())
+    throw CropperException(400, "the geometry specification is empty!");
 
   istringstream geom(theGeometry);
   string mapname;
@@ -481,8 +496,8 @@ NFmiAreaFactory::return_type parse_latlon_geometry(
   NFmiPoint center = checkmeridian(NFmiPoint(lon, lat), *area);
   center = area->ToXY(center);
 
-  xc = static_cast<int>(0.5 + center.X());
-  yc = static_cast<int>(0.5 + center.Y());
+  xc = std::round(center.X());
+  yc = std::round(center.Y());
 
   return area;
 }
@@ -506,7 +521,8 @@ NFmiAreaFactory::return_type parse_latlon_geometry(
 NFmiAreaFactory::return_type parse_named_geometry(
     const string &theGeometry, int &xc, int &yc, int &width, int &height)
 {
-  if (theGeometry.empty()) throw CropperException(400, "The geometry specification is empty!");
+  if (theGeometry.empty())
+    throw CropperException(400, "The geometry specification is empty!");
 
   istringstream geom(theGeometry);
   char ch1, ch2;
@@ -524,8 +540,8 @@ NFmiAreaFactory::return_type parse_named_geometry(
   NFmiPoint center = checkmeridian(city, *area);
   center = area->ToXY(center);
 
-  xc = static_cast<int>(0.5 + center.X());
-  yc = static_cast<int>(0.5 + center.Y());
+  xc = std::round(center.X());
+  yc = std::round(center.Y());
 
   return area;
 }
@@ -640,12 +656,14 @@ unique_ptr<Imagine::NFmiImage> crop_center(const Imagine::NFmiImage &theImage,
 
 Imagine::NFmiColorTools::Color parse_color(const string &theColor)
 {
-  if (theColor.empty()) return Imagine::NFmiColorTools::MissingColor;
+  if (theColor.empty())
+    return Imagine::NFmiColorTools::MissingColor;
 
   // Handle hex format number AARRGGBB or RRGGBB
 
   const char ch1 = theColor[0];
-  if (ch1 == '#') return Imagine::NFmiColorTools::HexToColor(theColor.substr(1));
+  if (ch1 == '#')
+    return Imagine::NFmiColorTools::HexToColor(theColor.substr(1));
 
   // Handle ascii format
 
@@ -734,8 +752,10 @@ string make_timestamp(const string &theFilename, const string &theType, const st
   ::tm obstime;
   ::tm fortime;
 
-  if (!obsstamp.empty()) obstime = parse_stamp(obsstamp);
-  if (!forstamp.empty()) fortime = parse_stamp(forstamp);
+  if (!obsstamp.empty())
+    obstime = parse_stamp(obsstamp);
+  if (!forstamp.empty())
+    fortime = parse_stamp(forstamp);
 
   if (theType == "obs" && !obsstamp.empty())
   {
@@ -793,7 +813,8 @@ void draw_timestamp(Imagine::NFmiImage &theImage,
 
   // Compulsory options
 
-  if (parts.size() < 2) throw CropperException(400, "Too short option string '" + theOptions + "'");
+  if (parts.size() < 2)
+    throw CropperException(400, "Too short option string '" + theOptions + "'");
 
   int x = NFmiStringTools::Convert<int>(parts[0]);
   int y = NFmiStringTools::Convert<int>(parts[1]);
@@ -801,15 +822,20 @@ void draw_timestamp(Imagine::NFmiImage &theImage,
   // Optional parts
 
   vector<string>::size_type i = 1;
-  if (parts.size() > i + 1 && !parts[++i].empty()) format = parts[i];
-  if (parts.size() > i + 1 && !parts[++i].empty()) type = parts[i];
+  if (parts.size() > i + 1 && !parts[++i].empty())
+    format = parts[i];
+  if (parts.size() > i + 1 && !parts[++i].empty())
+    type = parts[i];
   if (parts.size() > i + 1 && !parts[++i].empty())
     xmargin = ymargin = NFmiStringTools::Convert<int>(parts[i]);
   if (parts.size() > i + 1 && !parts[++i].empty())
     ymargin = NFmiStringTools::Convert<int>(parts[i]);
-  if (parts.size() > i + 1 && !parts[++i].empty()) font = parts[i];
-  if (parts.size() > i + 1 && !parts[++i].empty()) color = parts[i];
-  if (parts.size() > i + 1 && !parts[++i].empty()) backgroundcolor = parts[i];
+  if (parts.size() > i + 1 && !parts[++i].empty())
+    font = parts[i];
+  if (parts.size() > i + 1 && !parts[++i].empty())
+    color = parts[i];
+  if (parts.size() > i + 1 && !parts[++i].empty())
+    backgroundcolor = parts[i];
 
   // Extra parts
 
@@ -937,16 +963,22 @@ void draw_labels(Imagine::NFmiImage &theImage,
 
     vector<string>::size_type i = 2;
 
-    if (words.size() > i + 1 && !words[++i].empty()) dx = NFmiStringTools::Convert<int>(words[i]);
-    if (words.size() > i + 1 && !words[++i].empty()) dy = NFmiStringTools::Convert<int>(words[i]);
-    if (words.size() > i + 1 && !words[++i].empty()) alignment = words[i];
+    if (words.size() > i + 1 && !words[++i].empty())
+      dx = NFmiStringTools::Convert<int>(words[i]);
+    if (words.size() > i + 1 && !words[++i].empty())
+      dy = NFmiStringTools::Convert<int>(words[i]);
+    if (words.size() > i + 1 && !words[++i].empty())
+      alignment = words[i];
     if (words.size() > i + 1 && !words[++i].empty())
       xmargin = ymargin = NFmiStringTools::Convert<int>(words[i]);
     if (words.size() > i + 1 && !words[++i].empty())
       ymargin = NFmiStringTools::Convert<int>(words[i]);
-    if (words.size() > i + 1 && !words[++i].empty()) font = words[i];
-    if (words.size() > i + 1 && !words[++i].empty()) color = words[i];
-    if (words.size() > i + 1 && !words[++i].empty()) backgroundcolor = words[i];
+    if (words.size() > i + 1 && !words[++i].empty())
+      font = words[i];
+    if (words.size() > i + 1 && !words[++i].empty())
+      color = words[i];
+    if (words.size() > i + 1 && !words[++i].empty())
+      backgroundcolor = words[i];
 
     // Extra parts
 
@@ -1159,19 +1191,32 @@ int domain(int argc, const char *argv[])
       exit(0);
     }
 
-    if (cmdline.isOption('f')) options.insert(Options::value_type("f", cmdline.OptionValue('f')));
-    if (cmdline.isOption('g')) options.insert(Options::value_type("g", cmdline.OptionValue('g')));
-    if (cmdline.isOption('c')) options.insert(Options::value_type("c", cmdline.OptionValue('c')));
-    if (cmdline.isOption('l')) options.insert(Options::value_type("l", cmdline.OptionValue('l')));
-    if (cmdline.isOption('p')) options.insert(Options::value_type("p", cmdline.OptionValue('p')));
-    if (cmdline.isOption('o')) options.insert(Options::value_type("o", cmdline.OptionValue('o')));
-    if (cmdline.isOption('T')) options.insert(Options::value_type("T", cmdline.OptionValue('T')));
-    if (cmdline.isOption('t')) options.insert(Options::value_type("t", cmdline.OptionValue('t')));
-    if (cmdline.isOption('M')) options.insert(Options::value_type("M", cmdline.OptionValue('M')));
-    if (cmdline.isOption('I')) options.insert(Options::value_type("I", cmdline.OptionValue('I')));
-    if (cmdline.isOption('L')) options.insert(Options::value_type("L", cmdline.OptionValue('L')));
-    if (cmdline.isOption('A')) options.insert(Options::value_type("A", "1"));
-    if (cmdline.isOption('k')) options.insert(Options::value_type("k", cmdline.OptionValue('k')));
+    if (cmdline.isOption('f'))
+      options.insert(Options::value_type("f", cmdline.OptionValue('f')));
+    if (cmdline.isOption('g'))
+      options.insert(Options::value_type("g", cmdline.OptionValue('g')));
+    if (cmdline.isOption('c'))
+      options.insert(Options::value_type("c", cmdline.OptionValue('c')));
+    if (cmdline.isOption('l'))
+      options.insert(Options::value_type("l", cmdline.OptionValue('l')));
+    if (cmdline.isOption('p'))
+      options.insert(Options::value_type("p", cmdline.OptionValue('p')));
+    if (cmdline.isOption('o'))
+      options.insert(Options::value_type("o", cmdline.OptionValue('o')));
+    if (cmdline.isOption('T'))
+      options.insert(Options::value_type("T", cmdline.OptionValue('T')));
+    if (cmdline.isOption('t'))
+      options.insert(Options::value_type("t", cmdline.OptionValue('t')));
+    if (cmdline.isOption('M'))
+      options.insert(Options::value_type("M", cmdline.OptionValue('M')));
+    if (cmdline.isOption('I'))
+      options.insert(Options::value_type("I", cmdline.OptionValue('I')));
+    if (cmdline.isOption('L'))
+      options.insert(Options::value_type("L", cmdline.OptionValue('L')));
+    if (cmdline.isOption('A'))
+      options.insert(Options::value_type("A", "1"));
+    if (cmdline.isOption('k'))
+      options.insert(Options::value_type("k", cmdline.OptionValue('k')));
     if (cmdline.isOption('Z'))
     {
       if (cmdline.OptionValue('Z'))
@@ -1179,8 +1224,10 @@ int domain(int argc, const char *argv[])
       else
         options.insert(Options::value_type("Z", "5550"));
     }
-    if (cmdline.isOption('z')) options.insert(Options::value_type("z", cmdline.OptionValue('z')));
-    if (cmdline.isOption('O')) options.insert(Options::value_type("O", cmdline.OptionValue('O')));
+    if (cmdline.isOption('z'))
+      options.insert(Options::value_type("z", cmdline.OptionValue('z')));
+    if (cmdline.isOption('O'))
+      options.insert(Options::value_type("O", cmdline.OptionValue('O')));
   }
 
   const Options::const_iterator end = options.end();
@@ -1207,7 +1254,8 @@ int domain(int argc, const char *argv[])
   const bool has_modifying_options =
       (options.size() > 1 || (options.size() == 1 && options.find("o") != end));
 
-  if (!has_option_f) throw CropperException(400, "Must give image name to be cropped");
+  if (!has_option_f)
+    throw CropperException(400, "Must give image name to be cropped");
 
   if (has_option_g + has_option_c + has_option_p + has_option_l > 1)
     throw CropperException(400, "Too many cropping geometries defined, use only one");
@@ -1262,7 +1310,8 @@ int domain(int argc, const char *argv[])
     }
 #endif
 
-    if (http_output_cache(getenv("QUERY_STRING"))) return 0;
+    if (http_output_cache(getenv("QUERY_STRING")))
+      return 0;
   }
 
   // Make log entry
@@ -1277,12 +1326,14 @@ int domain(int argc, const char *argv[])
 
   // Set timestring language
 
-  if (has_option_k) setlocale(LC_TIME, options.find("k")->second.c_str());
+  if (has_option_k)
+    setlocale(LC_TIME, options.find("k")->second.c_str());
 
   unique_ptr<Imagine::NFmiImage> cropped(new Imagine::NFmiImage(imagefile));
   string imagetype = cropped->Type();
 
-  if (has_option_O) options.find("O")->second;
+  if (has_option_O)
+    options.find("O")->second;
 
   bool has_center = false;
   int xm = 0;
@@ -1355,10 +1406,12 @@ int domain(int argc, const char *argv[])
     draw_center(*cropped, options.find("M")->second, xm, ym);
   }
 
-  if (has_option_Z) reduce_colors(*cropped, options.find("Z")->second);
+  if (has_option_Z)
+    reduce_colors(*cropped, options.find("Z")->second);
 
   cropped->SaveAlpha(false);
-  if (has_option_A && options.find("A")->second != "0") cropped->SaveAlpha(true);
+  if (has_option_A && options.find("A")->second != "0")
+    cropped->SaveAlpha(true);
 
   cropped->WantPalette(true);
 
