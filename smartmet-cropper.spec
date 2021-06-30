@@ -16,6 +16,7 @@ BuildRequires: smartmet-library-newbase-devel >= 21.1.14
 BuildRequires: smartmet-library-imagine-devel >= 21.1.14
 BuildRequires: boost169-devel
 Requires: smartmet-library-newbase >= 21.1.14
+Requires: smartmet-library-macgyver >= 21.1.14
 Requires: smartmet-library-imagine >= 21.1.14
 Provides: cropper
 Provides: cropper_auth
@@ -87,7 +88,7 @@ rm -rf $RPM_BUILD_ROOT
 * Mon Sep 22 2008 mheiskan <mika.heiskanen@fmi.fi> - 8.9.22-1.fmi
 - Linked statically with boost 1.36
 
-* Wed Jun 24 2008 oksman <pekka.keranen@fmi.fi> - 8.6.24-1.fmi
+* Tue Jun 24 2008 oksman <pekka.keranen@fmi.fi> - 8.6.24-1.fmi
 - New compression quality and output format options
 
 * Wed May 7 2008 oksman <santeri.oksman@fmi.fi> - 8.5.7-1.fmi
@@ -102,6 +103,6 @@ rm -rf $RPM_BUILD_ROOT
 * Mon Feb 25 2008 mheiskan <mika.heiskanen@fmi.fi> - 8.2.25-2.fmi
 - Improvements in status code generation
 
-* Thu Jan 24 2007 mheiskan <mika.heiskanen@fmi.fi> - 8.1.24-1.fmi
+* Wed Jan 24 2007 mheiskan <mika.heiskanen@fmi.fi> - 8.1.24-1.fmi
 - Initial build
 

@@ -65,6 +65,7 @@ INCLUDES += -I$(includedir) \
 LIBS += -L$(libdir) \
 	-lsmartmet-imagine \
 	-lsmartmet-newbase \
+	-lsmartmet-macgyver \
 	-lboost_iostreams
 
 # Common library compiling template
