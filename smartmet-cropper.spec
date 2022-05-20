@@ -12,6 +12,7 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
+BuildRequires: smartmet-utils-devel >= 22.2.8
 BuildRequires: smartmet-library-newbase-devel >= 22.5.20
 BuildRequires: smartmet-library-imagine-devel >= 22.5.20
 BuildRequires: boost169-devel
@@ -47,6 +48,9 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Fri May 20 2022 Mika Heiskanen <mika.heiskanen@fmi.fi> - 22.5.20-1.fmi
 - Repackaged due to ABI changes to newbase LatLon methods
+
+* Mon Jan 24 2022 Andris Pavenis <andris.pavenis@fmi.fi> - 22.1.24-1.fmi
+- Use makefile.inc from smartmet-utils-devel
 
 * Thu Jan 14 2021 Mika Heiskanen <mika.heiskanen@fmi.fi> - 21.1.14-1.fmi
 - Repackaged smartmet to resolve debuginfo issues
