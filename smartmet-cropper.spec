@@ -9,16 +9,23 @@ Group: Development/Tools
 URL: https://github.com/fmidev/smartmet-cropper
 Source0: %{name}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
+
+%if 0%{?rhel} && 0%{rhel} < 9
+%define smartmet_boost boost169
+%else
+%define smartmet_boost boost
+%endif
+
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: smartmet-utils-devel >= 22.2.8
-BuildRequires: smartmet-library-newbase-devel >= 22.5.24
-BuildRequires: smartmet-library-imagine-devel >= 22.5.24
-BuildRequires: boost169-devel
-Requires: smartmet-library-newbase >= 22.5.24
-Requires: smartmet-library-macgyver >= 22.3.28
-Requires: smartmet-library-imagine >= 22.5.24
+BuildRequires: smartmet-library-newbase-devel >= 22.6.16
+BuildRequires: smartmet-library-imagine-devel >= 22.6.16
+BuildRequires: %{smartmet_boost}-devel
+Requires: smartmet-library-newbase >= 22.6.16
+Requires: smartmet-library-macgyver >= 22.6.16
+Requires: smartmet-library-imagine >= 22.6.16
 Provides: cropper
 Provides: cropper_auth
 Obsoletes: libsmartmet-webauthenticator
