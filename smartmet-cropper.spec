@@ -20,11 +20,11 @@ BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: smartmet-utils-devel >= 22.2.8
-BuildRequires: smartmet-library-newbase-devel >= 22.6.16
+BuildRequires: smartmet-library-newbase-devel >= 23.7.28
 BuildRequires: smartmet-library-imagine-devel >= 22.6.16
 BuildRequires: %{smartmet_boost}-devel
-Requires: smartmet-library-newbase >= 22.6.16
-Requires: smartmet-library-macgyver >= 22.6.16
+Requires: smartmet-library-newbase >= 23.7.28
+Requires: smartmet-library-macgyver >= 23.7.28
 Requires: smartmet-library-imagine >= 22.6.16
 Provides: cropper
 Provides: cropper_auth
