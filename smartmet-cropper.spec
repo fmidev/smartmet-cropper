@@ -2,13 +2,16 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: CGI utility for cropping images
 Name: %{RPMNAME}
-Version: 24.2.29
+Version: 26.11.20
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
 URL: https://github.com/fmidev/smartmet-cropper
 Source0: %{name}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
+
+# https://fedoraproject.org/wiki/Changes/Broken_RPATH_will_fail_rpmbuild
+%global __brp_check_rpaths %{nil}
 
 %if 0%{?rhel} && 0%{rhel} < 9
 %define smartmet_boost boost169
@@ -19,16 +22,21 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
-BuildRequires: smartmet-utils-devel >= 23.9.6
-BuildRequires: smartmet-library-newbase-devel >= 24.2.23
-BuildRequires: smartmet-library-imagine-devel >= 24.2.23
+BuildRequires: smartmet-utils-devel >= 26.5.22
+BuildRequires: smartmet-library-macgyver-devel >= 26.11.13
+BuildRequires: smartmet-library-newbase-devel >= 26.11.13
+BuildRequires: smartmet-library-imagine-devel >= 26.11.13
 BuildRequires: %{smartmet_boost}-devel
-Requires: smartmet-library-newbase >= 24.2.23
-Requires: smartmet-library-macgyver >= 24.1.17
-Requires: smartmet-library-imagine >= 24.2.23
+Requires: smartmet-library-macgyver >= 26.11.13
+Requires: smartmet-library-newbase >= 26.11.13
+Requires: smartmet-library-imagine >= 26.11.13
 Provides: cropper
 Provides: cropper_auth
 Obsoletes: libsmartmet-webauthenticator
+#TestRequires: make
+#TestRequires: smartmet-utils-devel >= 26.5.22
+#TestRequires: coreutils
+#TestRequires: grep
 
 %description
 FMI cropper
@@ -53,6 +61,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/cropper_auth
 
 %changelog
+* Fri Nov 20 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.20-1.fmi
+- Build on RHEL 8, 9 and 10 using the shared SmartMet build configuration
+- Fixed command line mode crashing on a missing QUERY_STRING when writing a modified image
+- Implemented the documented -o (output file), -O (output image type) and -C (no cache) options
+- Added smoke tests
+
 * Thu Feb 29 2024 Mika Heiskanen <mika.heiskanen@fmi.fi> - 24.2.29-1.fmi
 - Improved safety
 

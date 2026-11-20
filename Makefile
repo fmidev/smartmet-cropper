@@ -5,30 +5,10 @@ include $(shell smartbuildcfg --prefix)/share/smartmet/devel/makefile.inc
 
 DEFINES = -DUNIX
 
-
-
-MAINFLAGS = -MMD -Wall -W -Wno-unused-parameter -g
-
-ifeq (6, $(RHEL_VERSION))
-  MAINFLAGS += -std=c++0x
-else
-  MAINFLAGS += -std=c++11 -fdiagnostics-color=always
-endif
-
-# Default compiler flags
-
-INCLUDES += -I$(includedir) \
-	-I$(includedir)/smartmet \
-	-I$(includedir)/smartmet/newbase
-
-
-LIBS += -L$(libdir) \
+LIBS += $(PREFIX_LDFLAGS) \
 	-lsmartmet-imagine \
 	-lsmartmet-newbase \
-	-lsmartmet-macgyver \
-	-lboost_iostreams
-
-# Common library compiling template
+	-lsmartmet-macgyver
 
 # Compilation directories
 
@@ -72,11 +52,12 @@ profile: objdir $(MAINPROGS)
 
 .SECONDEXPANSION:
 $(MAINPROGS): % : obj/%.o $(OBJFILES)
-	$(CXX) $(LDFLAGS) -o $@ obj/$@.o $(OBJFILES) $(LIBS)
+	$(CXX) $(LDFLAGS) $(filter -fsanitize=%,$(CFLAGS)) -o $@ obj/$@.o $(OBJFILES) $(LIBS)
 
 clean:
 	rm -f $(MAINPROGS) source/*~ include/*~
 	rm -rf obj
+	if [ -d test ]; then $(MAKE) -C test $@; fi
 
 format:
 	clang-format -i -style=file include/*.h source/*.cpp main/*.cpp
@@ -90,7 +71,7 @@ install:
 	done
 
 test:
-	cd test && make test
+	$(MAKE) --quiet -C test test
 
 objdir:
 	@mkdir -p $(objdir)
@@ -104,6 +85,7 @@ rpm: clean $(SPEC).spec
 .SUFFIXES: $(SUFFIXES) .cpp
 
 obj/%.o : %.cpp
-	$(CXX) -c -MD -MF $(patsubst obj/%.o, obj/%.d, $@) -MT $@ $(CFLAGS) $(INCLUDES) -c -o $@ $<
+	@mkdir -p $(dir $@)
+	$(CXX) $(CFLAGS) $(INCLUDES) -c -MD -MF $(patsubst obj/%.o, obj/%.d, $@) -MT $@ -o $@ $<
 
 -include obj/*.d

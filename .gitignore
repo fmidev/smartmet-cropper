@@ -3,3 +3,4 @@ Dependencies*
 /cropper
 /cropper_auth
 obj/
+test/tmp/

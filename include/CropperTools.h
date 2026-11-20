@@ -31,7 +31,8 @@ const std::string get_suffix(const std::string& theFilename);
 void http_output_image(const Imagine::NFmiImage& theImage,
                        const std::string& theFile,
                        const std::string& theType,
-                       bool theCacheFlag);
+                       bool theCacheFlag,
+                       const std::string& theOutputFile);
 void parse_geometry(const std::string& theGeometry, int& x1, int& y1, int& width, int& height);
 void parse_center_geometry(
     const std::string& theGeometry, int& xc, int& yc, int& width, int& height);

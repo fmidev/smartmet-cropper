@@ -358,8 +358,22 @@ const NFmiPoint find_location(const string &theName)
 void http_output_image(const Imagine::NFmiImage &theImage,
                        const string &theFile,
                        const string &theType,
-                       bool theCacheFlag)
+                       bool theCacheFlag,
+                       const string &theOutputFile)
 {
+  // Command line mode with an output file: plain image without HTTP headers
+
+  if (!theOutputFile.empty())
+  {
+    theImage.Write(theOutputFile, theType);
+    return;
+  }
+
+  // Caching is possible only in CGI mode
+  const char *querystring = getenv("QUERY_STRING");
+  if (querystring == nullptr)
+    theCacheFlag = true;
+
   // We expire everything in 24 hours
   const long maxage = 24 * 3600;
   ::time_t expiration_time = time(0) + maxage;
@@ -369,10 +383,15 @@ void http_output_image(const Imagine::NFmiImage &theImage,
 
   string tmpfile, finalfile;
   if (theCacheFlag)
-    tmpfile = ("/tmp/cropper/" + NFmiStringTools::Convert(::getpid()) + "." + theType);
+  {
+    const string cachedir = NFmiSettings::Optional<string>("cropper::cachedir", default_cachedir);
+    if (!NFmiFileSystem::CreateDirectory(cachedir))
+      throw CropperException(500, "Unable to create cache directory for temporary files");
+    tmpfile = (cachedir + "/" + NFmiStringTools::Convert(::getpid()) + "." + theType);
+  }
   else
   {
-    finalfile = cachename(getenv("QUERY_STRING"));
+    finalfile = cachename(querystring);
     tmpfile = finalfile + "." + NFmiStringTools::Convert(::getpid());
   }
 
@@ -1177,7 +1196,7 @@ int domain(int argc, const char *argv[])
   }
   else
   {
-    NFmiCmdLine cmdline(argc, argv, "f!g!c!l!p!o!T!t!M!I!L!AZ:hk!z!O!");
+    NFmiCmdLine cmdline(argc, argv, "f!g!c!l!p!o!T!t!M!I!L!ACZ:hk!z!O!");
 
     if (cmdline.Status().IsError())
       throw CropperException(400, cmdline.Status().ErrorLog().CharPtr());
@@ -1187,7 +1206,7 @@ int domain(int argc, const char *argv[])
 
     if (cmdline.isOption('h'))
     {
-      usage("cropper_auth");
+      usage(argv[0]);
       exit(0);
     }
 
@@ -1215,6 +1234,8 @@ int domain(int argc, const char *argv[])
       options.insert(Options::value_type("L", cmdline.OptionValue('L')));
     if (cmdline.isOption('A'))
       options.insert(Options::value_type("A", "1"));
+    if (cmdline.isOption('C'))
+      options.insert(Options::value_type("C", "1"));
     if (cmdline.isOption('k'))
       options.insert(Options::value_type("k", cmdline.OptionValue('k')));
     if (cmdline.isOption('Z'))
@@ -1247,6 +1268,12 @@ int domain(int argc, const char *argv[])
   const bool has_option_Z = (options.find("Z") != end);
   const bool has_option_k = (options.find("k") != end);
   const bool has_option_z = (options.find("z") != end);
+  const bool has_option_O = (options.find("O") != end);
+
+  // The output file is a command line option only, CGI requests always write to stdout
+  string outputfile;
+  if (getenv("QUERY_STRING") == nullptr && options.find("o") != end)
+    outputfile = options.find("o")->second;
 
   // -o does not modify the image
   const bool has_modifying_options =
@@ -1326,6 +1353,8 @@ int domain(int argc, const char *argv[])
 
   unique_ptr<Imagine::NFmiImage> cropped(new Imagine::NFmiImage(imagefile));
   string imagetype = cropped->Type();
+  if (has_option_O)
+    imagetype = options.find("O")->second;
 
   bool has_center = false;
   int xm = 0;
@@ -1416,7 +1445,7 @@ int domain(int argc, const char *argv[])
       cropped->JpegQuality(level);
   }
 
-  http_output_image(*cropped, imagefile, imagetype, has_option_C);
+  http_output_image(*cropped, imagefile, imagetype, has_option_C, outputfile);
 
   return 0;
 }
