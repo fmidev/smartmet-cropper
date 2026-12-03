@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: CGI utility for cropping images
 Name: %{RPMNAME}
-Version: 26.11.20
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -23,13 +23,13 @@ BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: smartmet-utils-devel >= 26.5.22
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.13
-BuildRequires: smartmet-library-newbase-devel >= 26.11.13
-BuildRequires: smartmet-library-imagine-devel >= 26.11.13
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-imagine-devel >= 26.12.3
 BuildRequires: %{smartmet_boost}-devel
-Requires: smartmet-library-macgyver >= 26.11.13
-Requires: smartmet-library-newbase >= 26.11.13
-Requires: smartmet-library-imagine >= 26.11.13
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-imagine >= 26.12.3
 Provides: cropper
 Provides: cropper_auth
 Obsoletes: libsmartmet-webauthenticator
@@ -61,6 +61,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/cropper_auth
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Fri Nov 20 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.20-1.fmi
 - Build on RHEL 8, 9 and 10 using the shared SmartMet build configuration
 - Fixed command line mode crashing on a missing QUERY_STRING when writing a modified image
