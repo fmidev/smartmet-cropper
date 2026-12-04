@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: CGI utility for cropping images
 Name: %{RPMNAME}
-Version: 26.12.3
+Version: 26.12.4
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -24,11 +24,11 @@ BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: smartmet-utils-devel >= 26.5.22
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
-BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.4-1
 BuildRequires: smartmet-library-imagine-devel >= 26.12.3
 BuildRequires: %{smartmet_boost}-devel
 Requires: smartmet-library-macgyver >= 26.12.3
-Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.4-1
 Requires: smartmet-library-imagine >= 26.12.3
 Provides: cropper
 Provides: cropper_auth
@@ -61,6 +61,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/cropper_auth
 
 %changelog
+* Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
+- The local time zone of newbase is reset after changing TZ
+- Requires newbase 26.12.4-1, which resolves the local time zone only once
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
 - Repackaged due to the ABI change of the date library in macgyver
 

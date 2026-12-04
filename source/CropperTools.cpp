@@ -22,6 +22,7 @@
 #include <newbase/NFmiLocationFinder.h>
 #include <newbase/NFmiSettings.h>
 #include <newbase/NFmiStringTools.h>
+#include <newbase/NFmiTime.h>
 
 #include <boost/lexical_cast.hpp>
 #include <algorithm>
@@ -144,6 +145,7 @@ void set_timezone(const string &theZone)
   static string tzvalue = "TZ=" + theZone;
   putenv(const_cast<char *>(tzvalue.c_str()));
   tzset();
+  NFmiTime::ResetLocalZone();  // newbase resolves the zone only once
 }
 
 // ----------------------------------------------------------------------
