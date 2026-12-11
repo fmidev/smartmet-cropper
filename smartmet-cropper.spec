@@ -4,7 +4,7 @@ Summary: CGI utility for cropping images
 Name: %{RPMNAME}
 Version: 26.12.4
 Release: 1%{?dist}.fmi
-License: FMI
+License: MIT
 Group: Development/Tools
 URL: https://github.com/fmidev/smartmet-cropper
 Source0: %{name}.tar.gz
